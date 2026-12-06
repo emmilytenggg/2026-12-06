@@ -1,0 +1,53 @@
+<!DOCTYPE html><!--宣告 HTML5 文件格式-->
+<html lang="zh-Hant"><!--設定頁面語言為繁體中文-->
+<head><!--開始設定頁面中繼資料-->
+	<meta charset="utf-8"><!--使用 UTF-8 編碼支援繁體中文-->
+	<meta name="viewport" content="width=device-width, initial-scale=1"><!--依裝置寬度調整頁面視口-->
+	<title>浮島公園</title><!--設定瀏覽器頁籤標題-->
+	<link rel="icon" href="data:,"><!--使用空白頁籤圖示避免請求不存在的檔案-->
+	<link rel="stylesheet" href="style.css"><!--載入場景與介面樣式-->
+	<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><!--載入 Three.js 3D 引擎-->
+	<script src="libraries/p5.min.js"></script><!--載入 p5.js 畫布與動畫引擎-->
+	<script src="mp.js"></script><!--載入老師全班共用伺服器的多人連線工具-->
+	<script src="scene.js"></script><!--先載入 Three.js 場景建構程式-->
+</head><!--結束頁面中繼資料設定-->
+<body><!--開始頁面可見內容-->
+	<main class="scene-heading"><!--建立浮島公園標題介面-->
+		<h1>浮島公園</h1><!--顯示場景名稱-->
+		<p>方向鍵移動・滾輪縮放・左鍵拖曳轉視角</p><!--提示角色移動、縮放與攝影機操作方式-->
+	</main><!--結束浮島公園標題介面-->
+	<button id="theme-toggle" class="theme-toggle" type="button" aria-label="切換夜晚" aria-pressed="false"><!--建立可存取的日夜模式切換按鈕-->
+		<span class="theme-icon" aria-hidden="true">☾</span><!--顯示夜晚模式月亮圖示-->
+		<span class="theme-label">切換夜晚</span><!--顯示切換目標模式-->
+	</button><!--結束日夜模式切換按鈕-->
+	<aside class="character-panel" aria-labelledby="character-panel-title"><!--建立玩家暱稱與角色外觀設定面板-->
+		<details id="character-settings" open><!--建立可收合的角色造型設定區-->
+			<summary id="character-panel-title">旅人造型</summary><!--顯示可操作的角色設定面板標題-->
+		<form id="character-form"><!--建立玩家角色設定表單-->
+			<label class="setting-field nickname-field" for="player-nickname">玩家暱稱<input id="player-nickname" name="nickname" type="text" maxlength="12" value="小島旅人" autocomplete="nickname" required></label><!--提供玩家暱稱輸入欄位-->
+			<div class="color-settings"><!--並排顯示上衣與髮色欄位-->
+				<label class="setting-field" for="player-shirt-color">上衣顏色<input id="player-shirt-color" name="shirtColor" type="color" value="#158c91"></label><!--提供上衣顏色選擇器-->
+				<label class="setting-field" for="player-hair-color">頭髮顏色<input id="player-hair-color" name="hairColor" type="color" value="#382820"></label><!--提供頭髮顏色選擇器-->
+			</div><!--結束上衣與髮色設定區-->
+			<label class="setting-field" for="player-hair-style">髮型<select id="player-hair-style" name="hairStyle"><option value="long" selected>披肩長髮</option><option value="ponytail">俐落馬尾</option><option value="curls">蓬鬆捲髮</option><option value="bob">短鮑伯</option></select></label><!--提供四種髮型樣式選項-->
+			<label class="setting-field" for="player-clothing-style">服裝<select id="player-clothing-style" name="clothingStyle"><option value="casual">休閒膠囊裝</option><option value="sleeveless">時尚無袖</option><option value="dress" selected>紅底白點洋裝</option><option value="swimwear">兩件式泳裝</option></select></label><!--提供休閒無袖洋裝與泳裝選項-->
+			<div class="accessory-settings"><!--整理帽子背包與寵物設定-->
+				<label class="toggle-setting"><input id="player-hat" name="hat" type="checkbox">戴帽子</label><!--提供帽子開關-->
+				<label class="toggle-setting"><input id="player-backpack" name="backpack" type="checkbox">背背包</label><!--提供背包開關-->
+				<label class="toggle-setting"><input id="player-pet" name="pet" type="checkbox">帶哈士奇</label><!--提供哈士奇寵物開關-->
+			</div><!--結束配件設定區-->
+			<button class="apply-character" type="submit">套用造型</button><!--提交角色外觀並即時更新模型-->
+		</form><!--結束玩家角色設定表單-->
+		</details><!--結束可收合的角色造型設定區-->
+	</aside><!--結束玩家角色設定面板-->
+	<section id="quiz-panel" class="quiz-panel" aria-labelledby="quiz-question" hidden><!--建立集章地點英文選擇題面板-->
+		<p id="quiz-location" class="quiz-location"></p><!--顯示目前集章編號與地點名稱-->
+		<h2 id="quiz-question" class="quiz-question"></h2><!--顯示國中程度英文題目-->
+		<div id="quiz-options" class="quiz-options" role="group" aria-label="英文題目四個選項"></div><!--放置四個可作答選項-->
+		<p id="quiz-feedback" class="quiz-feedback" aria-live="polite"></p><!--顯示答錯叉號或答對勾號回饋-->
+		<button id="quiz-continue" class="quiz-continue" type="button" hidden>答對了，繼續探索</button><!--答對後收起題目繼續探索-->
+	</section><!--結束集章英文選擇題面板-->
+	<section id="stamp-info" class="stamp-info" aria-live="polite" aria-label="集章地點說明" hidden></section><!--建立完成集章後顯示的地點說明面板-->
+	<script src="sketch.js"></script><!--載入並啟動 p5.js 場景控制程式-->
+</body><!--結束頁面可見內容-->
+</html><!--結束繁體中文頁面文件-->

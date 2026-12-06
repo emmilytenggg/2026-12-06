@@ -1,0 +1,317 @@
+html, body { /* 設定頁面根元素與本文的基礎樣式 */
+	width: 100%; /* 讓頁面填滿瀏覽器寬度 */
+	height: 100%; /* 讓頁面填滿瀏覽器高度 */
+	margin: 0; /* 移除瀏覽器預設外距 */
+	overflow: hidden; /* 隱藏場景外的捲動區域 */
+	background: #c8e8ed; /* 設定淡藍色水天空底色 */
+} /* 結束頁面根元素與本文樣式 */
+canvas { /* 統一設定 p5 與 Three.js 畫布 */
+	display: block; /* 移除畫布底部行內空白 */
+} /* 結束畫布基本樣式 */
+.three-canvas { /* 設定 Three.js 場景畫布位置 */
+	position: fixed; /* 將 3D 場景固定在瀏覽器視窗 */
+	inset: 0; /* 讓 3D 場景貼齊視窗四側 */
+	z-index: 0; /* 將 3D 場景放在標題介面下方 */
+	cursor: grab; /* 提示可按住左鍵旋轉攝影機 */
+} /* 結束 Three.js 畫布樣式 */
+.three-canvas.is-dragging { /* 設定攝影機拖曳中的游標樣式 */
+	cursor: grabbing; /* 顯示目前正在旋轉視角 */
+} /* 結束拖曳游標樣式 */
+.p5-overlay { /* 設定透明 p5.js 控制畫布 */
+	position: fixed; /* 將 p5.js 畫布固定在瀏覽器視窗 */
+	inset: 0; /* 讓 p5.js 畫布貼齊視窗四側 */
+	z-index: 1; /* 將 p5.js 畫布放在 3D 場景上方 */
+	pointer-events: none; /* 讓滑鼠操作穿透透明畫布 */
+} /* 結束 p5.js 畫布樣式 */
+.scene-heading { /* 設定場景標題資訊位置 */
+	position: fixed; /* 讓標題固定在視窗左上角 */
+	top: 24px; /* 設定標題上方間距 */
+	left: 28px; /* 設定標題左側間距 */
+	z-index: 2; /* 讓標題顯示在 3D 畫面前方 */
+	color: #284b51; /* 設定深青色標題文字 */
+	text-shadow: 0 1px 8px rgba(255, 255, 255, 0.8); /* 讓標題在場景上清楚易讀 */
+	pointer-events: none; /* 避免標題擋住場景操作 */
+} /* 結束標題資訊樣式 */
+.scene-heading h1 { /* 設定場景標題字樣 */
+	margin: 0; /* 移除標題預設外距 */
+	font-family: Georgia, "Noto Serif TC", serif; /* 使用帶有個性的襯線字體 */
+	font-size: 30px; /* 設定標題字級 */
+	font-weight: 600; /* 設定標題字重 */
+} /* 結束場景標題字樣 */
+.scene-heading p { /* 設定場景操作提示字樣 */
+	margin: 7px 0 0; /* 設定提示與標題的距離 */
+	font-family: "Noto Sans TC", sans-serif; /* 使用繁體中文無襯線字體 */
+	font-size: 13px; /* 設定操作提示字級 */
+} /* 結束操作提示字樣 */
+.theme-toggle { /* 設定日夜模式切換按鈕 */
+	position: fixed; /* 將切換按鈕固定在視窗右上角 */
+	top: 24px; /* 設定按鈕上方間距 */
+	right: 28px; /* 設定按鈕右側間距 */
+	z-index: 3; /* 讓按鈕顯示在場景與標題上方 */
+	display: inline-flex; /* 將圖示與文字水平排列 */
+	align-items: center; /* 垂直置中圖示與文字 */
+	gap: 9px; /* 設定圖示與文字間距 */
+	min-height: 42px; /* 設定穩定易點擊的按鈕高度 */
+	padding: 0 15px; /* 設定按鈕左右內距 */
+	border: 1px solid rgba(31, 82, 91, 0.36); /* 設定清楚但柔和的按鈕外框 */
+	border-radius: 6px; /* 使用俐落的小圓角 */
+	background: rgba(235, 250, 250, 0.88); /* 設定明亮半透明按鈕底色 */
+	color: #193f49; /* 設定高對比深青色文字 */
+	font: 600 14px "Noto Sans TC", sans-serif; /* 設定繁體中文按鈕字體 */
+	cursor: pointer; /* 顯示按鈕可點擊狀態 */
+	box-shadow: 0 3px 12px rgba(20, 61, 70, 0.16); /* 加入柔和按鈕陰影 */
+} /* 結束日夜模式切換按鈕 */
+.theme-toggle:hover { /* 設定滑鼠移入按鈕狀態 */
+	background: #ffffff; /* 提高滑鼠移入時的按鈕亮度 */
+} /* 結束按鈕滑入狀態 */
+.theme-toggle:focus-visible { /* 設定鍵盤焦點可見樣式 */
+	outline: 3px solid #f4c542; /* 以高對比黃色標示鍵盤焦點 */
+	outline-offset: 3px; /* 將焦點外框與按鈕分開 */
+} /* 結束鍵盤焦點樣式 */
+.theme-icon { /* 設定日月切換圖示 */
+	font-size: 18px; /* 設定清楚的日月圖示尺寸 */
+	line-height: 1; /* 固定圖示行高避免按鈕跳動 */
+} /* 結束日月圖示樣式 */
+.character-panel { /* 設定玩家角色外觀面板 */
+	position: fixed; /* 將外觀表單固定在畫面左側 */
+	top: 150px; /* 避開標題與左上集章進度膠囊 */
+	left: 24px; /* 設定桌機面板左側位置 */
+	z-index: 4; /* 讓表單顯示在 3D 場景與 p5 畫布前方 */
+	width: 258px; /* 設定穩定的角色表單寬度 */
+	max-height: calc(100vh - 174px); /* 限制面板高度於可用視窗範圍 */
+	overflow-y: auto; /* 窄螢幕時允許面板內容垂直捲動 */
+	padding: 15px; /* 設定表單面板內距 */
+	border: 1px solid rgba(255, 255, 255, 0.58); /* 加上淡色細框以區隔 3D 背景 */
+	border-radius: 8px; /* 設定俐落的小圓角 */
+	background: rgba(235, 248, 244, 0.94); /* 使用清爽高對比淺綠白底色 */
+	color: #23464b; /* 設定深青色表單文字 */
+	box-shadow: 0 10px 28px rgba(20, 54, 59, 0.2); /* 加入柔和面板陰影 */
+	font-family: "Noto Sans TC", sans-serif; /* 設定繁體中文表單字型 */
+} /* 結束玩家角色外觀面板 */
+.character-panel > details > summary { /* 設定可收合面板的操作標題 */
+	display: flex; /* 將面板標題與狀態圖示水平排列 */
+	align-items: center; /* 垂直置中標題文字與圖示 */
+	justify-content: space-between; /* 將收合狀態圖示推至標題右側 */
+	margin: 0 0 12px; /* 設定標題與表單欄位間距 */
+	font-size: 17px; /* 設定面板標題字級 */
+	font-weight: 700; /* 強調面板標題層級 */
+	cursor: pointer; /* 顯示標題可展開或收合 */
+	list-style: none; /* 移除瀏覽器預設細節標記 */
+} /* 結束可收合面板標題 */
+.character-panel > details > summary::-webkit-details-marker { /* 隱藏 Safari 預設細節箭頭 */
+	display: none; /* 使用一致的自訂收合圖示 */
+} /* 結束 Safari 細節標記樣式 */
+.character-panel > details > summary::after { /* 顯示面板目前收合狀態 */
+	content: "＋"; /* 收合時顯示加號 */
+	color: #147d70; /* 使用飽和青綠色狀態圖示 */
+	font-size: 18px; /* 設定清楚的狀態圖示尺寸 */
+} /* 結束面板收合狀態圖示 */
+.character-panel > details[open] > summary::after { /* 更新展開面板的狀態圖示 */
+	content: "－"; /* 展開時顯示減號 */
+} /* 結束外觀面板標題 */
+#character-form { /* 設定角色表單欄位排列 */
+	display: grid; /* 使用網格排列表單欄位 */
+	gap: 10px; /* 統一欄位之間的垂直間距 */
+} /* 結束角色表單網格 */
+.setting-field { /* 設定文字與選單欄位 */
+	display: grid; /* 將欄位標籤與控制項上下排列 */
+	gap: 5px; /* 設定標籤與控制項間距 */
+	font-size: 12px; /* 設定表單標籤字級 */
+	font-weight: 600; /* 提高欄位標籤辨識度 */
+} /* 結束文字與選單欄位 */
+.setting-field input[type="text"], .setting-field select { /* 設定文字輸入與下拉選單 */
+	box-sizing: border-box; /* 將內距和邊框納入欄位寬度 */
+	width: 100%; /* 讓欄位填滿表單寬度 */
+	min-height: 36px; /* 保留觸控與鍵盤操作高度 */
+	padding: 0 9px; /* 設定欄位內部水平留白 */
+	border: 1px solid #b9cfca; /* 設定低對比青灰色欄位邊框 */
+	border-radius: 4px; /* 設定小圓角欄位 */
+	background: #ffffff; /* 設定清晰白色欄位底色 */
+	color: #21444a; /* 設定欄位文字顏色 */
+	font: inherit; /* 沿用面板繁體中文字型 */
+} /* 結束文字輸入與下拉選單 */
+.color-settings { /* 設定兩個顏色選擇器排列 */
+	display: grid; /* 使用網格平行放置顏色欄位 */
+	grid-template-columns: 1fr 1fr; /* 將上衣色與髮色欄位等分 */
+	gap: 10px; /* 設定兩個顏色欄位間距 */
+} /* 結束顏色選擇器排列 */
+.setting-field input[type="color"] { /* 設定顏色選擇器尺寸 */
+	box-sizing: border-box; /* 將邊框納入顏色欄位尺寸 */
+	width: 100%; /* 讓色票填滿欄位寬度 */
+	height: 36px; /* 設定穩定的色票高度 */
+	padding: 3px; /* 留出色票細框空間 */
+	border: 1px solid #b9cfca; /* 設定顏色欄位邊框 */
+	border-radius: 4px; /* 設定色票欄位小圓角 */
+	background: #ffffff; /* 設定色票欄位底色 */
+} /* 結束顏色選擇器尺寸 */
+.accessory-settings { /* 設定帽子背包與寵物開關排列 */
+	display: grid; /* 使用網格排列表單切換欄位 */
+	grid-template-columns: 1fr 1fr; /* 將配件選項分為兩欄 */
+	gap: 8px 10px; /* 設定配件欄位間距 */
+} /* 結束配件開關排列 */
+.toggle-setting { /* 設定配件核取欄位 */
+	display: flex; /* 將核取框與文字水平排列 */
+	align-items: center; /* 垂直置中核取框與標籤 */
+	gap: 7px; /* 設定核取框與文字距離 */
+	min-height: 28px; /* 保留方便操作的核取欄位高度 */
+	font-size: 12px; /* 設定配件文字字級 */
+	font-weight: 600; /* 提高配件標籤辨識度 */
+} /* 結束配件核取欄位 */
+.toggle-setting input { /* 設定配件核取方框色彩 */
+	width: 16px; /* 固定核取方框寬度 */
+	height: 16px; /* 固定核取方框高度 */
+	accent-color: #148875; /* 使用飽和青綠色勾選狀態 */
+} /* 結束配件核取方框 */
+.apply-character { /* 設定套用造型主操作按鈕 */
+	min-height: 38px; /* 保留方便操作的按鈕高度 */
+	border: 0; /* 移除預設按鈕邊框 */
+	border-radius: 4px; /* 設定俐落小圓角 */
+	background: #147d70; /* 設定飽和青綠色按鈕 */
+	color: #ffffff; /* 設定高對比白色按鈕文字 */
+	font: 700 13px "Noto Sans TC", sans-serif; /* 設定繁體中文按鈕字體 */
+	cursor: pointer; /* 顯示按鈕可操作狀態 */
+} /* 結束套用造型按鈕 */
+.apply-character:hover { /* 設定套用造型按鈕滑入狀態 */
+	background: #0c655b; /* 滑鼠移入時加深按鈕顏色 */
+} /* 結束套用造型滑入狀態 */
+.stamp-info { /* 設定集章地點說明與完成訊息 */
+	position: fixed; /* 將說明面板固定於畫面底部中央 */
+	left: 50%; /* 將面板水平定位至畫面中央 */
+	bottom: 20px; /* 保留畫面底部安全距離 */
+	z-index: 3; /* 讓說明顯示於場景畫布上方 */
+	box-sizing: border-box; /* 將內距和邊框納入面板尺寸 */
+	width: min(480px, calc(100vw - 32px)); /* 讓面板適配桌機與手機寬度 */
+	padding: 11px 16px; /* 設定說明文字周圍留白 */
+	transform: translateX(-50%); /* 依面板自身寬度精確置中 */
+	border: 1px solid rgba(255, 255, 255, 0.72); /* 加上柔和淺色面板邊框 */
+	border-radius: 8px; /* 使用俐落的小圓角 */
+	background: rgba(248, 255, 251, 0.94); /* 設定高對比白綠半透明底色 */
+	color: #294d4d; /* 設定深青色地點說明文字 */
+	box-shadow: 0 5px 18px rgba(20, 54, 59, 0.2); /* 加入柔和面板陰影 */
+	font: 600 13px/1.55 "Noto Sans TC", sans-serif; /* 設定繁體中文說明字體與行高 */
+	white-space: pre-line; /* 保留地點標題和說明之間的換行 */
+	pointer-events: none; /* 避免說明面板阻擋地圖點擊 */
+} /* 結束集章說明面板 */
+.quiz-panel { /* 設定抵達集章點後顯示的英文題目卡 */
+	position: fixed; /* 將題目卡固定在畫面右側 */
+	top: 94px; /* 避開右上角日夜切換按鈕 */
+	right: 22px; /* 設定桌機題目卡右側位置 */
+	z-index: 4; /* 讓英文題目顯示在場景和 p5 標籤上方 */
+	box-sizing: border-box; /* 將內距和邊框納入卡片寬度 */
+	width: min(350px, calc(100vw - 32px)); /* 讓題目卡適配不同畫面寬度 */
+	padding: 17px; /* 設定題幹與答案按鈕周圍留白 */
+	border: 1px solid rgba(255, 255, 255, 0.8); /* 加上柔和白色卡片邊框 */
+	border-radius: 8px; /* 使用俐落的小圓角卡片 */
+	background: rgba(248, 255, 251, 0.97); /* 設定高對比淺色題目底板 */
+	color: #263f46; /* 設定深色題目文字 */
+	box-shadow: 0 10px 28px rgba(22, 52, 60, 0.24); /* 加入柔和題目卡陰影 */
+	font-family: "Noto Sans TC", sans-serif; /* 設定繁體中文說明字型 */
+} /* 結束英文題目卡片 */
+.quiz-panel[hidden] { /* 強制隱藏尚未進入印章範圍的題目卡 */
+	display: none; /* 避免通用面板樣式覆蓋 hidden 狀態 */
+} /* 結束題目卡隱藏樣式 */
+.quiz-location { /* 設定集章題目地點標示 */
+	margin: 0 0 8px; /* 設定地點標示和題目的距離 */
+	color: #168875; /* 使用飽和青綠色標示集章站名 */
+	font-size: 12px; /* 設定地點標示字級 */
+	font-weight: 700; /* 提高集章地點標示辨識度 */
+} /* 結束集章題目地點標示 */
+.quiz-question { /* 設定英文題幹字樣 */
+	margin: 0 0 13px; /* 設定題幹和答案選項間距 */
+	font-family: Georgia, "Noto Sans", sans-serif; /* 以清楚的英文字型呈現題目 */
+	font-size: 17px; /* 設定題幹字級 */
+	font-weight: 700; /* 強調英文題幹 */
+	line-height: 1.4; /* 提供較長題目的清楚行距 */
+} /* 結束英文題幹 */
+.quiz-options { /* 設定四個英文答案選項網格 */
+	display: grid; /* 使用網格排列答案按鈕 */
+	grid-template-columns: 1fr 1fr; /* 將四個選項排列成兩欄 */
+	gap: 8px; /* 設定選項按鈕之間的間距 */
+} /* 結束英文答案選項網格 */
+.quiz-option { /* 設定單一英文選項按鈕 */
+	min-height: 42px; /* 提供足夠的點擊與觸控高度 */
+	padding: 7px 10px; /* 設定選項文字周圍留白 */
+	border: 1px solid #a9c7c1; /* 設定清楚可見的青灰色按鈕邊框 */
+	border-radius: 5px; /* 設定小圓角答案按鈕 */
+	background: #ffffff; /* 設定白色答案底色 */
+	color: #26454b; /* 設定答案文字顏色 */
+	font: 600 13px/1.35 "Noto Sans", "Noto Sans TC", sans-serif; /* 設定英文答案字體與行高 */
+	text-align: left; /* 讓四個選項文字靠左便於閱讀 */
+	cursor: pointer; /* 顯示答案按鈕可操作狀態 */
+} /* 結束英文答案按鈕 */
+.quiz-option:hover:not(:disabled) { /* 設定尚未答對時的選項懸停狀態 */
+	border-color: #168875; /* 以青綠色突顯可選答案 */
+	background: #e7f5ee; /* 淡化選項背景作為懸停回饋 */
+} /* 結束答案按鈕懸停狀態 */
+.quiz-option.is-wrong { /* 標示剛才答錯的英文選項 */
+	border-color: #d94c43; /* 使用紅色邊框標記錯誤答案 */
+	background: #fff0ee; /* 使用淡紅背景提示答錯 */
+	color: #a52e28; /* 加深錯誤選項文字 */
+} /* 結束錯誤選項狀態 */
+.quiz-option.is-correct { /* 標示答對的英文選項 */
+	border-color: #208b57; /* 使用綠色邊框標記正確答案 */
+	background: #e6f5eb; /* 使用淡綠背景提示答對 */
+	color: #17613d; /* 加深正確選項文字 */
+} /* 結束正確選項狀態 */
+.quiz-option:disabled { /* 設定答對後停用的答案按鈕 */
+	cursor: default; /* 移除停用答案的可點擊游標 */
+} /* 結束停用答案狀態 */
+.quiz-feedback { /* 設定國中英文作答結果回饋 */
+	min-height: 20px; /* 固定回饋區高度避免卡片跳動 */
+	margin: 10px 0 0; /* 設定答案和回饋文字間距 */
+	color: #52666a; /* 設定一般作答提示顏色 */
+	font-size: 12px; /* 設定作答提示字級 */
+	font-weight: 700; /* 加強答題結果可讀性 */
+} /* 結束作答回饋文字 */
+.quiz-feedback.is-wrong { /* 設定答錯時的叉號回饋色 */
+	color: #c83e36; /* 使用飽和紅色顯示答錯 */
+} /* 結束答錯回饋色 */
+.quiz-feedback.is-correct { /* 設定答對時的勾號回饋色 */
+	color: #168451; /* 使用飽和綠色顯示答對 */
+} /* 結束答對回饋色 */
+.quiz-continue { /* 設定答對後繼續探索按鈕 */
+	width: 100%; /* 讓繼續按鈕填滿題目卡寬度 */
+	min-height: 38px; /* 保留觸控操作高度 */
+	margin-top: 8px; /* 設定按鈕與回饋文字間距 */
+	border: 0; /* 移除預設按鈕外框 */
+	border-radius: 4px; /* 使用俐落小圓角 */
+	background: #168451; /* 使用飽和綠色代表完成 */
+	color: #ffffff; /* 設定白色按鈕文字 */
+	font: 700 13px "Noto Sans TC", sans-serif; /* 設定繁體中文按鈕字體 */
+	cursor: pointer; /* 顯示按鈕可操作狀態 */
+} /* 結束繼續探索按鈕 */
+.quiz-continue[hidden] { /* 強制隱藏答錯或未作答時的繼續按鈕 */
+	display: none; /* 避免通用按鈕樣式覆蓋 hidden 狀態 */
+} /* 結束繼續按鈕隱藏狀態 */
+@media (max-width: 600px) { /* 調整窄螢幕的標題版面 */
+	.scene-heading { /* 設定手機標題位置 */
+		top: 16px; /* 縮小手機標題上方間距 */
+		left: 18px; /* 縮小手機標題左側間距 */
+	} /* 結束手機標題位置 */
+	.theme-toggle { /* 調整手機日夜切換按鈕位置 */
+		top: 16px; /* 縮小手機按鈕上方間距 */
+		right: 18px; /* 縮小手機按鈕右側間距 */
+		min-height: 40px; /* 保留觸控操作所需高度 */
+		padding: 0 11px; /* 縮小手機按鈕水平內距 */
+	} /* 結束手機按鈕位置調整 */
+	.character-panel { /* 調整手機角色設定面板位置與寬度 */
+		top: 136px; /* 避開標題與左上集章進度膠囊 */
+		left: 12px; /* 縮小手機面板左側間距 */
+		width: min(252px, calc(100vw - 54px)); /* 讓面板適配小螢幕寬度 */
+		max-height: calc(100vh - 160px); /* 保留手機視窗底部空間 */
+		padding: 12px; /* 縮小手機面板內距 */
+	} /* 結束手機角色面板調整 */
+	.quiz-panel { /* 調整手機英文題目卡片位置 */
+		top: 86px; /* 讓題目卡避開手機頂端切換按鈕 */
+		right: 12px; /* 縮小手機題目卡右側間距 */
+		width: min(340px, calc(100vw - 24px)); /* 讓題目卡填滿手機可用寬度 */
+		padding: 14px; /* 縮小手機題目卡內距 */
+	} /* 結束手機英文題目卡片位置 */
+	.quiz-option { /* 調整手機答案按鈕尺寸 */
+		min-height: 44px; /* 保留觸控所需答案高度 */
+		font-size: 12px; /* 確保英文選項可完整顯示 */
+	} /* 結束手機答案按鈕尺寸 */
+	.scene-heading h1 { /* 設定手機標題字級 */
+		font-size: 25px; /* 避免標題在小螢幕過度佔位 */
+	} /* 結束手機標題字級 */
+} /* 結束窄螢幕樣式 */
